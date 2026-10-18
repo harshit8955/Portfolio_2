@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from flask import Flask
 from dotenv import load_dotenv
-from .extensions import db, login_manager, migrate
+from .extensions import csrf, db, login_manager, migrate
 
 def create_app(test_config=None):
     load_dotenv()
@@ -27,7 +27,7 @@ def create_app(test_config=None):
     if test_config:
         app.config.update(test_config)
     Path(app.config["UPLOAD_FOLDER"]).mkdir(parents=True, exist_ok=True)
-    db.init_app(app); login_manager.init_app(app); migrate.init_app(app, db)
+    db.init_app(app); login_manager.init_app(app); migrate.init_app(app, db); csrf.init_app(app)
     from . import models
     from .routes import main, auth, admin
     app.register_blueprint(main)
