@@ -234,14 +234,16 @@ def _seed_if_empty():
                 "HARSHIT SHARMA",
                 "Associate – Data Science | AI/ML | Data Analytics",
                 "Seeking Associate / Sr. Associate Data Science & AI/ML Roles",
-                "I design intelligent systems, transform complex datasets into actionable insights, "
-                "and build production-ready Python & machine learning applications that solve real-world problems.",
+                "B.Tech Computer Science & Engineering student with practical Data Science training and internship "
+                "experience at Pedestal Techno World. Hands-on in Python, SQL, Pandas, NumPy, statistics, EDA, "
+                "machine learning and Streamlit. Built practical ML and automation projects and seeking an "
+                "Associate/Sr. Associate opportunity to solve real-world business problems using data.",
                 "Harshitsharmaeng89@gmail.com",
-                "India",
+                "Rajasthan, India · +91 8955806549",
                 "https://github.com/harshit8955",
                 "https://www.linkedin.com/in/harshit-sharma-5851352b2",
-                "https://x.com/harshitsharma",
-                "https://kaggle.com/harshitsharma",
+                "",
+                "",
                 "/static/img/profile.svg",
                 "",
             ),
@@ -252,40 +254,35 @@ def _seed_if_empty():
             # Programming
             ("Python", "Programming", "bi-filetype-py", 1),
             ("SQL", "Programming", "bi-database", 2),
-            ("JavaScript", "Programming", "bi-filetype-js", 3),
-            ("C++", "Programming", "bi-code-square", 4),
             # Data Science
-            ("Pandas", "Data Science", "bi-table", 5),
-            ("NumPy", "Data Science", "bi-grid-3x3", 6),
-            ("EDA & Feature Eng.", "Data Science", "bi-search", 7),
-            ("Data Cleaning", "Data Science", "bi-funnel", 8),
+            ("Pandas", "Data Science", "bi-table", 3),
+            ("NumPy", "Data Science", "bi-grid-3x3", 4),
+            ("Data Cleaning", "Data Science", "bi-funnel", 5),
+            ("EDA", "Data Science", "bi-search", 6),
+            ("Feature Engineering", "Data Science", "bi-tools", 7),
             # Machine Learning
-            ("Scikit-learn", "Machine Learning", "bi-cpu", 9),
-            ("TensorFlow", "Machine Learning", "bi-diagram-3", 10),
-            ("PyTorch", "Machine Learning", "bi-lightning-charge", 11),
-            ("NLP & LLMs", "Machine Learning", "bi-chat-square-text", 12),
-            ("XGBoost", "Machine Learning", "bi-layers", 13),
+            ("Regression", "Machine Learning", "bi-graph-up", 8),
+            ("Classification", "Machine Learning", "bi-diagram-2", 9),
+            ("KNN", "Machine Learning", "bi-bounding-box", 10),
+            ("Decision Tree", "Machine Learning", "bi-diagram-3", 11),
+            ("Random Forest", "Machine Learning", "bi-layers", 12),
+            ("Clustering", "Machine Learning", "bi-circle", 13),
+            ("Model Evaluation", "Machine Learning", "bi-speedometer2", 14),
             # Statistics
-            ("Probability", "Statistics", "bi-percent", 14),
-            ("Hypothesis Testing", "Statistics", "bi-check2-circle", 15),
-            ("Regression Analysis", "Statistics", "bi-graph-up-arrow", 16),
-            ("A/B Testing", "Statistics", "bi-sliders", 17),
+            ("Probability", "Statistics", "bi-percent", 15),
+            ("Distributions", "Statistics", "bi-bar-chart-steps", 16),
+            ("Correlation", "Statistics", "bi-bezier2", 17),
+            ("Hypothesis Testing", "Statistics", "bi-check2-circle", 18),
             # Data Visualization
-            ("Matplotlib", "Data Visualization", "bi-bar-chart", 18),
-            ("Seaborn", "Data Visualization", "bi-pie-chart", 19),
-            ("Plotly", "Data Visualization", "bi-activity", 20),
-            ("Power BI", "Data Visualization", "bi-bar-chart-line", 21),
-            # Web Development
-            ("Flask", "Web Development", "bi-hdd-network", 22),
-            ("FastAPI", "Web Development", "bi-rocket-takeoff", 23),
-            ("HTML5 & CSS3", "Web Development", "bi-filetype-html", 24),
-            ("Bootstrap 5", "Web Development", "bi-bootstrap", 25),
+            ("Matplotlib", "Data Visualization", "bi-bar-chart", 19),
+            ("Seaborn", "Data Visualization", "bi-pie-chart", 20),
+            ("Streamlit", "Data Visualization", "bi-window-stack", 21),
+            ("Jupyter Notebook", "Data Visualization", "bi-journal-code", 22),
             # Databases and Tools
-            ("MySQL", "Databases and Tools", "bi-database-fill", 26),
-            ("PostgreSQL", "Databases and Tools", "bi-server", 27),
-            ("Git & GitHub", "Databases and Tools", "bi-git", 28),
-            ("Docker", "Databases and Tools", "bi-box-seam", 29),
-            ("Jupyter Notebook", "Databases and Tools", "bi-journal-code", 30),
+            ("MySQL", "Databases and Tools", "bi-database-fill", 23),
+            ("Git", "Databases and Tools", "bi-git", 24),
+            ("GitHub", "Databases and Tools", "bi-github", 25),
+            ("VS Code", "Databases and Tools", "bi-code-square", 26),
         ]
         for s in skills:
             execute(
@@ -296,32 +293,35 @@ def _seed_if_empty():
     if not query_one("SELECT id FROM projects LIMIT 1"):
         projects = [
             (
-                "AI Document Intelligence & RAG Assistant",
-                "End-to-end Retrieval-Augmented Generation pipeline that ingests PDFs, builds semantic embeddings, and answers domain queries with source citations via a clean Flask web interface.",
-                "AI",
-                "Python,LangChain,FAISS,Flask,OpenAI API",
+                "Customer Churn Prediction",
+                "Developed an end-to-end workflow for customer churn prediction with data cleaning, EDA, "
+                "feature preparation and classification. Compared models using appropriate evaluation metrics.",
+                "Machine Learning",
+                "Python,Pandas,Scikit-learn",
                 "",
                 "https://github.com/harshit8955",
-                "https://github.com/harshit8955",
+                "",
                 1,
                 1,
             ),
             (
-                "Customer Churn Prediction Engine",
-                "Production-ready machine learning workflow comparing Random Forest, XGBoost, and Logistic Regression with SHAP explainability and an interactive risk dashboard.",
-                "Machine Learning",
-                "Python,Scikit-learn,XGBoost,SHAP,Plotly",
+                "Banking Management System",
+                "Developed an interactive banking application with customer/account operations and transaction "
+                "handling. Designed a Streamlit interface with database-driven functionality.",
+                "Web Development",
+                "Python,Streamlit,MySQL",
                 "",
                 "https://github.com/harshit8955",
-                "https://github.com/harshit8955",
+                "",
                 1,
                 2,
             ),
             (
-                "Retail Sales Forecasting & Analytics Suite",
-                "Time-series forecasting system analyzing seasonality, store-level trends, and inventory demand using Pandas, Prophet, and dynamic visual reports.",
+                "Image Analysis & Processing",
+                "Built an image-analysis workflow covering image loading, preprocessing and basic "
+                "image-processing techniques.",
                 "Data Science",
-                "Python,Pandas,Prophet,Matplotlib,MySQL",
+                "Python,PIL",
                 "",
                 "https://github.com/harshit8955",
                 "",
@@ -329,37 +329,16 @@ def _seed_if_empty():
                 3,
             ),
             (
-                "Automated Resume Screener (NLP)",
-                "Semantic matching tool that parses resumes, extracts key competencies, and ranks candidate-role alignment using TF-IDF and transformer embeddings.",
-                "AI",
-                "Python,spaCy,Transformers,Flask,SQL",
+                "Python Email Automation Toolkit",
+                "Built utilities for sending emails with attachments, fetching/reading emails, "
+                "searching/filtering messages and downloading attachments.",
+                "Python",
+                "Python",
                 "",
                 "https://github.com/harshit8955",
                 "",
                 0,
                 4,
-            ),
-            (
-                "ETL Data Quality Pipeline CLI",
-                "Modular Python CLI tool for automated CSV/SQL ingestion, schema validation, anomaly flagging, and structured audit logging.",
-                "Python",
-                "Python,Pandas,SQLAlchemy,Pytest",
-                "",
-                "https://github.com/harshit8955",
-                "",
-                0,
-                5,
-            ),
-            (
-                "Portfolio CMS & Analytics Platform",
-                "Full-stack Flask web application powering this AI Futuristic Bento Grid portfolio with a dark-mode admin dashboard, REST APIs, and Chart.js insights.",
-                "Web Development",
-                "Python,Flask,MySQL,Bootstrap 5,Chart.js",
-                "",
-                "https://github.com/harshit8955",
-                "",
-                0,
-                6,
             ),
         ]
         for p in projects:
@@ -371,102 +350,62 @@ def _seed_if_empty():
             )
 
     if not query_one("SELECT id FROM experience LIMIT 1"):
-        exps = [
+        execute(
+            """INSERT INTO experience
+            (role, company, location, period, description, highlights, display_order)
+            VALUES (?, ?, ?, ?, ?, ?, ?)""",
             (
-                "Data Science & AI/ML Developer",
-                "Freelance & Research Projects",
-                "Remote / India",
-                "2024 – Present",
-                "Building machine learning pipelines, predictive models, and Flask-backed AI web applications for analytics and automation.",
-                "Engineered end-to-end RAG and NLP workflows|Built interactive KPI dashboards using Python, Plotly, and MySQL|Deployed REST APIs for model inference and reporting",
+                "Data Science Intern / Trainee",
+                "Pedestal Techno World Pvt. Limited",
+                "India",
+                "Jun 2026 – Sep 2026",
+                "Practical Data Science training and internship focused on data preprocessing, statistics, "
+                "machine learning, and analytical apps.",
+                "Worked on data preprocessing, exploratory data analysis, statistics and machine learning tasks.|"
+                "Built and evaluated Scikit-learn models using suitable performance metrics.|"
+                "Developed analytical solutions and presented insights through visualizations and Streamlit applications.",
                 1,
             ),
-            (
-                "Python & Data Analytics Intern",
-                "Analytics Solutions Lab",
-                "India",
-                "2023 – 2024",
-                "Collaborated on exploratory data analysis, SQL reporting automation, and supervised modeling prototypes.",
-                "Automated recurring ETL scripts in Python and Pandas|Improved reporting turnaround through clean SQL views|Presented visual insights to stakeholders",
-                2,
-            ),
-        ]
-        for e in exps:
-            execute(
-                """INSERT INTO experience
-                (role, company, location, period, description, highlights, display_order)
-                VALUES (?, ?, ?, ?, ?, ?, ?)""",
-                e,
-            )
+        )
 
     if not query_one("SELECT id FROM education LIMIT 1"):
-        edus = [
+        execute(
+            """INSERT INTO education
+            (degree, institution, location, period, description, display_order)
+            VALUES (?, ?, ?, ?, ?, ?)""",
             (
-                "Bachelor of Technology / Computer Science & Data Science",
-                "University Institute of Technology",
-                "India",
-                "2021 – 2025",
-                "Focused on Algorithms, Database Management Systems, Statistics, Machine Learning, and Artificial Intelligence.",
+                "B.Tech – Computer Science and Engineering",
+                "Bikaner Technical University (BTU)",
+                "Bikaner, Rajasthan",
+                "Pursuing",
+                "Core Strengths: Analytical Thinking, Problem Solving, Data-Driven Decision Making, "
+                "Continuous Learning, Team Collaboration.",
                 1,
             ),
-            (
-                "Higher Secondary Education (PCM & CS)",
-                "Senior Secondary Public School",
-                "India",
-                "2019 – 2021",
-                "Strong foundation in Mathematics, Physics, and Computer Science.",
-                2,
-            ),
-        ]
-        for ed in edus:
-            execute(
-                """INSERT INTO education
-                (degree, institution, location, period, description, display_order)
-                VALUES (?, ?, ?, ?, ?, ?)""",
-                ed,
-            )
+        )
 
     if not query_one("SELECT id FROM certifications LIMIT 1"):
         certs = [
             (
-                "Machine Learning Specialization",
-                "DeepLearning.AI / Stanford Online",
-                "2024",
-                "DL-ML-2024",
-                "https://www.coursera.org/",
+                "Data Science Training + Internship",
+                "Pedestal Techno World Pvt. Limited",
+                "Sep 2026",
                 "",
-                "Supervised learning, neural networks, decision trees, clustering, and recommender systems.",
+                "",
+                "",
+                "Completed practical Data Science training and internship covering data preprocessing, "
+                "EDA, statistics, Scikit-learn, and Streamlit.",
                 1,
             ),
             (
-                "IBM Data Science Professional Certificate",
-                "IBM",
-                "2024",
-                "IBM-DS-2024",
-                "https://www.coursera.org/",
+                "Python (Basic) Certificate",
+                "HackerRank",
+                "Verified",
                 "",
-                "Python, SQL, data analysis, visualization, machine learning, and capstone analytics project.",
-                2,
-            ),
-            (
-                "SQL & Relational Database Design",
-                "HackerRank / Online Credential",
-                "2023",
-                "SQL-HR-2023",
                 "https://www.hackerrank.com/",
                 "",
-                "Complex joins, window functions, indexing, and query optimization in MySQL.",
-                3,
-            ),
-            (
-                "Python for Data Science & AI",
-                "Cognitive Class",
-                "2023",
-                "PY-DS-2023",
-                "https://cognitiveclass.ai/",
-                "",
-                "Core Python programming, Pandas, NumPy, REST APIs, and Jupyter workflows.",
-                4,
+                "Certified foundational skills in Python programming, data structures, and problem solving.",
+                2,
             ),
         ]
         for c in certs:
@@ -476,4 +415,3 @@ def _seed_if_empty():
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?)""",
                 c,
             )
-
