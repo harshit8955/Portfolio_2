@@ -1,0 +1,214 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Dashboard — Harshit Sharma Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <link rel="stylesheet" href="/static/css/admin.css">
+</head>
+<body class="admin-body">
+  <div class="admin-layout">
+    <aside class="admin-sidebar" id="adminSidebar">
+      <div class="admin-brand">
+        <span class="brand-mark" style="width:36px;height:36px;">HS</span>
+        <div>
+          <div class="fw-bold">Portfolio CMS</div>
+          <div class="small text-secondary">{{ db_engine }} Backend</div>
+        </div>
+      </div>
+
+      <nav class="admin-nav">
+        <button class="admin-nav-btn active" data-tab="overview"><i class="bi bi-speedometer2"></i> Overview</button>
+        <button class="admin-nav-btn" data-tab="projects"><i class="bi bi-kanban"></i> Projects</button>
+        <button class="admin-nav-btn" data-tab="skills"><i class="bi bi-cpu"></i> Skills</button>
+        <button class="admin-nav-btn" data-tab="experience"><i class="bi bi-briefcase"></i> Experience</button>
+        <button class="admin-nav-btn" data-tab="education"><i class="bi bi-mortarboard"></i> Education</button>
+        <button class="admin-nav-btn" data-tab="certifications"><i class="bi bi-patch-check"></i> Certifications</button>
+        <button class="admin-nav-btn" data-tab="messages"><i class="bi bi-envelope"></i> Messages <span class="badge-pill d-none" id="unreadBadge">0</span></button>
+        <button class="admin-nav-btn" data-tab="profile"><i class="bi bi-person-gear"></i> Profile &amp; Uploads</button>
+      </nav>
+
+      <div class="pt-3 border-top d-grid gap-2" style="border-color:var(--border-subtle)!important;">
+        <a href="/" target="_blank" class="btn-glass py-2 small"><i class="bi bi-box-arrow-up-right"></i> View Live Site</a>
+        <a href="/admin/logout" class="btn-glass py-2 small text-danger"><i class="bi bi-box-arrow-right"></i> Logout</a>
+      </div>
+    </aside>
+
+    <main class="admin-main">
+      <div class="admin-topbar">
+        <div class="d-flex align-items-center gap-3">
+          <button class="icon-btn mobile-sidebar-toggle" id="sidebarToggle" type="button" aria-label="Toggle sidebar"><i class="bi bi-list fs-5"></i></button>
+          <div>
+            <h1 class="h4 fw-bold mb-0" id="pageTitle">Dashboard Overview</h1>
+            <div class="small text-secondary">Signed in as <strong>{{ admin_user }}</strong></div>
+          </div>
+        </div>
+        <button class="btn-glow py-2 px-3 small" id="quickAddBtn" type="button"><i class="bi bi-plus-lg"></i> Add Item</button>
+      </div>
+
+      <section class="admin-section active" id="tab-overview">
+        <div class="kpi-grid" id="kpiGrid"></div>
+        <div class="charts-grid">
+          <div class="admin-panel">
+            <h2 class="h6 fw-bold mb-3">Projects &amp; Skills by Category</h2>
+            <canvas id="categoryChart" height="120"></canvas>
+          </div>
+          <div class="admin-panel">
+            <h2 class="h6 fw-bold mb-3">Inbox Status</h2>
+            <canvas id="messagesChart" height="220"></canvas>
+          </div>
+        </div>
+        <div class="admin-panel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h2 class="h6 fw-bold mb-0">Recent Messages</h2>
+            <button class="btn-glass py-1 px-3 small" onclick="switchTab('messages')">View All</button>
+          </div>
+          <div class="admin-table-wrap" id="recentMessagesBox"></div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="tab-projects">
+        <div class="admin-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <input type="search" class="form-control-futuristic admin-search" data-search="projects" placeholder="Search projects...">
+            <button class="btn-glow py-2 px-3 small" onclick="openEntityModal('projects')"><i class="bi bi-plus-lg"></i> New Project</button>
+          </div>
+          <div class="admin-table-wrap" id="table-projects"></div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="tab-skills">
+        <div class="admin-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <input type="search" class="form-control-futuristic admin-search" data-search="skills" placeholder="Search skills...">
+            <button class="btn-glow py-2 px-3 small" onclick="openEntityModal('skills')"><i class="bi bi-plus-lg"></i> New Skill</button>
+          </div>
+          <div class="admin-table-wrap" id="table-skills"></div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="tab-experience">
+        <div class="admin-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <input type="search" class="form-control-futuristic admin-search" data-search="experience" placeholder="Search experience...">
+            <button class="btn-glow py-2 px-3 small" onclick="openEntityModal('experience')"><i class="bi bi-plus-lg"></i> New Experience</button>
+          </div>
+          <div class="admin-table-wrap" id="table-experience"></div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="tab-education">
+        <div class="admin-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <input type="search" class="form-control-futuristic admin-search" data-search="education" placeholder="Search education...">
+            <button class="btn-glow py-2 px-3 small" onclick="openEntityModal('education')"><i class="bi bi-plus-lg"></i> New Education</button>
+          </div>
+          <div class="admin-table-wrap" id="table-education"></div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="tab-certifications">
+        <div class="admin-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <input type="search" class="form-control-futuristic admin-search" data-search="certifications" placeholder="Search certifications...">
+            <button class="btn-glow py-2 px-3 small" onclick="openEntityModal('certifications')"><i class="bi bi-plus-lg"></i> New Certificate</button>
+          </div>
+          <div class="admin-table-wrap" id="table-certifications"></div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="tab-messages">
+        <div class="admin-panel">
+          <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <input type="search" class="form-control-futuristic admin-search" data-search="messages" placeholder="Search messages...">
+            <span class="small text-secondary" id="messagesCountLabel"></span>
+          </div>
+          <div class="admin-table-wrap" id="table-messages"></div>
+        </div>
+      </section>
+
+      <section class="admin-section" id="tab-profile">
+        <div class="row g-3">
+          <div class="col-lg-8">
+            <div class="admin-panel">
+              <h2 class="h6 fw-bold mb-3">Public Profile Settings</h2>
+              <form id="profileForm" class="row g-3">
+                <div class="col-md-6"><label class="form-label small text-secondary">Full Name</label><input class="form-control-futuristic" name="full_name" required></div>
+                <div class="col-md-6"><label class="form-label small text-secondary">Tagline</label><input class="form-control-futuristic" name="tagline"></div>
+                <div class="col-md-6"><label class="form-label small text-secondary">Availability Badge</label><input class="form-control-futuristic" name="availability_text"></div>
+                <div class="col-md-6"><label class="form-label small text-secondary">Location</label><input class="form-control-futuristic" name="location"></div>
+                <div class="col-12"><label class="form-label small text-secondary">Bio</label><textarea class="form-control-futuristic" name="bio" rows="3"></textarea></div>
+                <div class="col-md-6"><label class="form-label small text-secondary">Email</label><input class="form-control-futuristic" name="email" type="email"></div>
+                <div class="col-md-6"><label class="form-label small text-secondary">GitHub URL</label><input class="form-control-futuristic" name="github_url"></div>
+                <div class="col-md-4"><label class="form-label small text-secondary">LinkedIn URL</label><input class="form-control-futuristic" name="linkedin_url"></div>
+                <div class="col-md-4"><label class="form-label small text-secondary">Twitter / X URL</label><input class="form-control-futuristic" name="twitter_url"></div>
+                <div class="col-md-4"><label class="form-label small text-secondary">Kaggle URL</label><input class="form-control-futuristic" name="kaggle_url"></div>
+                <div class="col-md-6"><label class="form-label small text-secondary">Profile Image URL</label><input class="form-control-futuristic" name="profile_image"></div>
+                <div class="col-md-6"><label class="form-label small text-secondary">Resume PDF URL</label><input class="form-control-futuristic" name="resume_url"></div>
+                <div class="col-12"><button type="submit" class="btn-glow"><i class="bi bi-save"></i> Save Profile</button></div>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-4">
+            <div class="admin-panel d-grid gap-3">
+              <h2 class="h6 fw-bold mb-0">Asset Uploads</h2>
+              <div class="upload-box">
+                <i class="bi bi-cloud-upload fs-2 text-info"></i>
+                <p class="small text-secondary mb-2">Upload Profile Photo, Project Thumbnail, Certificate Image, or Resume PDF (max 8 MB).</p>
+                <input type="file" id="assetFileInput" class="form-control-futuristic mb-2" accept=".png,.jpg,.jpeg,.webp,.gif,.svg,.pdf">
+                <button type="button" class="btn-glow w-100 py-2 small" id="uploadAssetBtn">Upload File</button>
+              </div>
+                            <div id="uploadResult" class="small text-secondary"></div>
+            </div>
+            <div class="admin-panel mt-3">
+              <h2 class="h6 fw-bold mb-3"><i class="bi bi-shield-lock text-info me-1"></i> Change Admin Password</h2>
+              <form id="changePasswordForm" class="d-grid gap-2">
+                <div>
+                  <label class="form-label small text-secondary mb-1">Current Password</label>
+                  <input type="password" class="form-control-futuristic" name="current_password" required>
+                </div>
+                <div>
+                  <label class="form-label small text-secondary mb-1">New Password</label>
+                  <input type="password" class="form-control-futuristic" name="new_password" minlength="6" required>
+                </div>
+                <div>
+                  <label class="form-label small text-secondary mb-1">Confirm New Password</label>
+                  <input type="password" class="form-control-futuristic" name="confirm_password" minlength="6" required>
+                </div>
+                <button type="submit" class="btn-glow py-2 mt-1 small"><i class="bi bi-key-fill"></i> Update Password</button>
+              </form>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal fade modal-futuristic" id="entityModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="entityModalTitle">Add Item</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="entityForm">
+          <div class="modal-body"><div class="row g-3" id="entityFormFields"></div></div>
+          <div class="modal-footer">
+            <button type="button" class="btn-glass" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn-glow"><i class="bi bi-check2-circle"></i> Save</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container-custom" id="toastContainer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+  <script src="/static/js/admin.js"></script>
+</body>
+</html>

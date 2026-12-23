@@ -1,0 +1,344 @@
+﻿<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>HARSHIT SHARMA — Data Scientist | AI/ML Developer | Python Developer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/theme.css">
+  <link rel="stylesheet" href="/static/css/portfolio.css">
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-blue"></div>
+    <div class="orb orb-purple"></div>
+    <div class="orb orb-cyan"></div>
+  </div>
+  <div class="ambient-grid" aria-hidden="true"></div>
+
+  <header class="floating-nav-wrap">
+    <nav class="floating-nav" aria-label="Primary navigation">
+      <a href="#home" class="nav-brand">
+        <span class="brand-mark">HS</span>
+        <span>HARSHIT<span class="gradient-text">.AI</span></span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#home" class="active">Home</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a href="#skills">Skills</a></li>
+        <li><a href="#experience">Experience</a></li>
+        <li><a href="#projects">Projects</a></li>
+        <li><a href="#certificates">Certificates</a></li>
+        <li><a href="#contact">Contact</a></li>
+      </ul>
+
+      <div class="nav-actions">
+        <button class="icon-btn" id="themeToggle" type="button" aria-label="Toggle color theme" title="Toggle theme">
+          <i class="bi bi-sun-fill" id="themeIcon"></i>
+        </button>
+        <button class="icon-btn mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Open menu" aria-expanded="false">
+          <i class="bi bi-list fs-5"></i>
+        </button>
+      </div>
+    </nav>
+
+    <div class="mobile-drawer" id="mobileDrawer">
+      <a href="#home">Home</a>
+      <a href="#about">About</a>
+      <a href="#skills">Skills</a>
+      <a href="#experience">Experience</a>
+      <a href="#projects">Projects</a>
+      <a href="#certificates">Certificates</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </header>
+
+  <main>
+    <section id="home" class="hero-section">
+      <div class="container">
+        <div class="row align-items-center g-5">
+          <div class="col-lg-7 reveal is-visible">
+            <div class="status-badge">
+              <span class="status-dot"></span>
+              <span id="heroStatus">Available for AI/ML &amp; Data Science Opportunities</span>
+            </div>
+            <p class="hero-greeting">Hello, I'm</p>
+            <h1 class="hero-name"><span class="gradient-text" id="heroName">HARSHIT SHARMA</span></h1>
+            <div class="hero-role">
+              <span class="text-secondary">&gt;</span>
+              <span id="typingText">Data Scientist</span>
+              <span class="typing-cursor" aria-hidden="true"></span>
+            </div>
+            <p class="hero-bio" id="heroBio">
+              I design intelligent systems, transform complex datasets into actionable insights, and build production-ready Python &amp; machine learning applications that solve real-world problems.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+              <a href="#projects" class="btn-glow"><i class="bi bi-grid-1x2-fill"></i> View Projects</a>
+              <a href="#contact" id="resumeBtn" class="btn-glass"><i class="bi bi-download"></i> Download Resume</a>
+            </div>
+            <div class="hero-socials">
+              <a id="heroGithub" href="https://github.com/harshit8955" target="_blank" rel="noopener" class="icon-btn" aria-label="GitHub"><i class="bi bi-github"></i></a>
+              <a id="heroLinkedin" href="https://www.linkedin.com/in/harshit-sharma-5851352b2" target="_blank" rel="noopener" class="icon-btn" aria-label="LinkedIn"><i class="bi bi-linkedin"></i></a>
+              <a id="heroEmailIcon" href="#contact" class="icon-btn" aria-label="Email"><i class="bi bi-envelope-fill"></i></a>
+            </div>
+          </div>
+
+          <div class="col-lg-5 reveal is-visible">
+            <div class="hero-visual">
+              <div class="float-badge fb-1"><i class="bi bi-filetype-py text-warning"></i> Python</div>
+              <div class="float-badge fb-2"><i class="bi bi-stars" style="color:#a78bfa;"></i> AI</div>
+              <div class="float-badge fb-3"><i class="bi bi-cpu" style="color:#22d3ee;"></i> ML</div>
+              <div class="float-badge fb-4"><i class="bi bi-database" style="color:#60a5fa;"></i> SQL</div>
+              <div class="portrait-frame">
+                <div class="portrait-inner">
+                  <img id="heroPortrait" src="/static/img/profile.svg" alt="Harshit Sharma — Data Scientist & AI/ML Developer">
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="about" class="portfolio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow"><i class="bi bi-boxes"></i> Bento Overview</span>
+          <h2 class="section-title">Inside My <span class="gradient-text">AI &amp; Data Ecosystem</span></h2>
+          <p class="section-subtitle">A structured snapshot of my background, engineering stack, projects, and credentials.</p>
+        </div>
+
+        <div class="bento-grid">
+          <div class="glass-card bento-card bento-about reveal">
+            <div>
+              <div class="bento-icon"><i class="bi bi-person-badge"></i></div>
+              <h3 class="h4 fw-bold mb-2">About Me</h3>
+              <p class="text-secondary mb-3" id="bentoBio">Passionate about turning raw data into intelligent products. I combine statistical rigor, machine learning engineering, and clean Python backend development to deliver measurable impact.</p>
+              <div class="d-flex flex-wrap gap-2">
+                <span class="tech-badge"><i class="bi bi-geo-alt"></i> <span id="bentoLocation">India</span></span>
+                <span class="tech-badge"><i class="bi bi-cpu"></i> AI/ML Systems</span>
+                <span class="tech-badge"><i class="bi bi-graph-up"></i> Predictive Analytics</span>
+                <span class="tech-badge"><i class="bi bi-terminal"></i> Python APIs</span>
+              </div>
+            </div>
+            <div class="bento-mini-metrics">
+              <div><div class="bento-stat-value gradient-text" data-counter="projects">0</div><div class="bento-stat-label">Projects</div></div>
+              <div><div class="bento-stat-value gradient-text" data-counter="skills">0</div><div class="bento-stat-label">Technologies</div></div>
+              <div><div class="bento-stat-value gradient-text" data-counter="certifications">0</div><div class="bento-stat-label">Certificates</div></div>
+            </div>
+          </div>
+
+          <div class="glass-card bento-card bento-skills reveal">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div>
+                <div class="bento-icon"><i class="bi bi-lightning-charge"></i></div>
+                <h3 class="h5 fw-bold mb-1">Technical Skills</h3>
+                <p class="text-secondary small mb-3">Programming, Data Science, ML, Statistics, Viz, Web &amp; Databases.</p>
+              </div>
+              <a href="#skills" class="icon-btn" aria-label="Go to skills"><i class="bi bi-arrow-up-right"></i></a>
+            </div>
+            <div class="d-flex flex-wrap gap-2" id="bentoSkillsPreview"></div>
+          </div>
+
+          <div class="glass-card bento-card bento-projects reveal">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div>
+                <div class="bento-icon"><i class="bi bi-stars"></i></div>
+                <h3 class="h5 fw-bold mb-1">Featured Projects</h3>
+                <p class="text-secondary small mb-2">End-to-end AI, ML, NLP, and data builds loaded dynamically from Flask.</p>
+              </div>
+              <a href="#projects" class="icon-btn" aria-label="Go to projects"><i class="bi bi-arrow-up-right"></i></a>
+            </div>
+            <div id="bentoFeaturedList" class="d-grid gap-2 mt-1"></div>
+          </div>
+
+          <a href="#experience" class="glass-card bento-card bento-exp reveal">
+            <div class="bento-icon"><i class="bi bi-briefcase"></i></div>
+            <div><h3 class="h6 fw-bold mb-1">Experience</h3><p class="text-secondary small mb-0" id="bentoExpSummary">AI/ML &amp; Python Analytics</p></div>
+          </a>
+
+          <a href="#experience" class="glass-card bento-card bento-edu reveal">
+            <div class="bento-icon"><i class="bi bi-mortarboard"></i></div>
+            <div><h3 class="h6 fw-bold mb-1">Education</h3><p class="text-secondary small mb-0" id="bentoEduSummary">Computer Science &amp; Data Science</p></div>
+          </a>
+
+          <div class="glass-card bento-card bento-certs reveal">
+            <div class="d-flex justify-content-between align-items-start gap-3">
+              <div>
+                <div class="bento-icon"><i class="bi bi-patch-check"></i></div>
+                <h3 class="h5 fw-bold mb-1">Certifications</h3>
+                <p class="text-secondary small mb-2" id="bentoCertSummary">Verified credentials in ML, Data Science, SQL, and Python.</p>
+              </div>
+              <a href="#certificates" class="icon-btn" aria-label="Go to certificates"><i class="bi bi-arrow-up-right"></i></a>
+            </div>
+            <div class="d-flex flex-wrap gap-2" id="bentoCertPreview"></div>
+          </div>
+
+          <a id="bentoGithubCard" href="https://github.com/harshit8955" target="_blank" rel="noopener" class="glass-card bento-card bento-github reveal">
+            <div class="bento-icon"><i class="bi bi-github"></i></div>
+            <div><h3 class="h6 fw-bold mb-1">GitHub</h3><p class="text-secondary small mb-0">Explore repositories &amp; code</p></div>
+          </a>
+
+          <a href="#contact" class="glass-card bento-card bento-contact reveal">
+            <div class="bento-icon"><i class="bi bi-send"></i></div>
+            <div><h3 class="h6 fw-bold mb-1">Contact</h3><p class="text-secondary small mb-0 text-truncate" id="bentoEmail">Let's build together</p></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="skills" class="portfolio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow"><i class="bi bi-cpu"></i> Tech Stack</span>
+          <h2 class="section-title">Skills &amp; <span class="gradient-text">Core Capabilities</span></h2>
+          <p class="section-subtitle">Tools, frameworks, and analytical disciplines I work with — organized cleanly by domain.</p>
+        </div>
+        <div class="skills-grid" id="skillsGrid"></div>
+      </div>
+    </section>
+
+    <section id="projects" class="portfolio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow"><i class="bi bi-code-slash"></i> Portfolio Work</span>
+          <h2 class="section-title">Featured <span class="gradient-text">Projects</span></h2>
+          <p class="section-subtitle">Filter by domain to explore AI assistants, predictive models, analytics suites, and web apps.</p>
+        </div>
+        <div class="filter-bar reveal" id="projectFilters" role="tablist" aria-label="Project categories">
+          <button class="filter-btn active" data-category="All" type="button">All</button>
+          <button class="filter-btn" data-category="Python" type="button">Python</button>
+          <button class="filter-btn" data-category="Data Science" type="button">Data Science</button>
+          <button class="filter-btn" data-category="Machine Learning" type="button">Machine Learning</button>
+          <button class="filter-btn" data-category="AI" type="button">AI</button>
+          <button class="filter-btn" data-category="Web Development" type="button">Web Development</button>
+        </div>
+        <div class="projects-bento" id="projectsGrid"></div>
+      </div>
+    </section>
+
+    <section id="experience" class="portfolio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow"><i class="bi bi-diagram-3"></i> Journey</span>
+          <h2 class="section-title">Experience &amp; <span class="gradient-text">Education</span></h2>
+          <p class="section-subtitle">My professional path and academic foundations in computer science and data.</p>
+        </div>
+        <div class="row g-4">
+          <div class="col-lg-6 reveal">
+            <h3 class="h5 fw-bold mb-3 d-flex align-items-center gap-2"><i class="bi bi-briefcase text-info"></i> Professional Experience</h3>
+            <div class="timeline" id="experienceTimeline"></div>
+          </div>
+          <div class="col-lg-6 reveal">
+            <h3 class="h5 fw-bold mb-3 d-flex align-items-center gap-2"><i class="bi bi-mortarboard text-info"></i> Education</h3>
+            <div class="timeline" id="educationTimeline"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="certificates" class="portfolio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow"><i class="bi bi-award"></i> Credentials</span>
+          <h2 class="section-title">Certifications &amp; <span class="gradient-text">Achievements</span></h2>
+          <p class="section-subtitle">Continuous learning across machine learning, data science, Python, and databases.</p>
+        </div>
+        <div class="certs-grid" id="certsGrid"></div>
+      </div>
+    </section>
+
+    <section id="contact" class="portfolio-section">
+      <div class="container">
+        <div class="section-header reveal">
+          <span class="section-eyebrow"><i class="bi bi-envelope-paper"></i> Get In Touch</span>
+          <h2 class="section-title">Let's Build Something <span class="gradient-text">Intelligent</span></h2>
+          <p class="section-subtitle">Open to full-time roles, freelance AI/ML collaborations, and data science projects.</p>
+        </div>
+        <div class="contact-bento">
+          <div class="glass-card contact-panel reveal">
+            <h3 class="h4 fw-bold mb-2">Connect With Me</h3>
+            <p class="text-secondary mb-4">Reach out directly via email or any social platform — I usually reply within 24 hours.</p>
+            <a id="contactEmailLink" href="mailto:Harshitsharmaeng89@gmail.com" class="contact-link-row">
+              <i class="bi bi-envelope-fill"></i>
+              <div><div class="small text-secondary">Email</div><div class="fw-semibold" id="contactEmailText">Harshitsharmaeng89@gmail.com</div></div>
+            </a>
+            <a id="contactGithubLink" href="https://github.com/harshit8955" target="_blank" rel="noopener" class="contact-link-row">
+              <i class="bi bi-github"></i>
+              <div><div class="small text-secondary">GitHub</div><div class="fw-semibold">View Source &amp; Repositories</div></div>
+            </a>
+            <a id="contactLinkedinLink" href="https://www.linkedin.com/in/harshit-sharma-5851352b2" target="_blank" rel="noopener" class="contact-link-row">
+              <i class="bi bi-linkedin"></i>
+              <div><div class="small text-secondary">LinkedIn</div><div class="fw-semibold">Connect Professionally</div></div>
+            </a>
+            <div class="d-flex gap-2 mt-3" id="extraSocials"></div>
+          </div>
+
+          <div class="glass-card contact-panel reveal">
+            <h3 class="h4 fw-bold mb-3">Send a Message</h3>
+            <form id="contactForm" novalidate>
+              <div class="row g-3">
+                <div class="col-md-6">
+                  <label class="form-label small text-secondary" for="cName">Your Name</label>
+                  <input type="text" id="cName" class="form-control-futuristic" placeholder="Jane Doe" required>
+                </div>
+                <div class="col-md-6">
+                  <label class="form-label small text-secondary" for="cEmail">Email Address</label>
+                  <input type="email" id="cEmail" class="form-control-futuristic" placeholder="jane@company.com" required>
+                </div>
+                <div class="col-12">
+                  <label class="form-label small text-secondary" for="cSubject">Subject</label>
+                  <input type="text" id="cSubject" class="form-control-futuristic" placeholder="AI/ML Project Collaboration">
+                </div>
+                <div class="col-12">
+                  <label class="form-label small text-secondary" for="cMessage">Message</label>
+                  <textarea id="cMessage" rows="4" class="form-control-futuristic" placeholder="Tell me about your project or opportunity..." required></textarea>
+                </div>
+                <div class="col-12">
+                  <button type="submit" id="contactSubmitBtn" class="btn-glow w-100"><i class="bi bi-send-fill"></i> Send Message</button>
+                </div>
+              </div>
+            </form>
+            <div id="contactFeedback" class="mt-3 small" role="status"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container d-flex flex-wrap justify-content-between align-items-center gap-2">
+      <span>&copy; <span id="footerYear">2026</span> <strong>Harshit Sharma</strong>. All rights reserved.</span>
+      <span class="d-flex align-items-center gap-3">
+        <span>Data Scientist · AI/ML Developer · Python Developer</span>
+        <a href="/admin" class="text-secondary small" title="Admin Dashboard"><i class="bi bi-shield-lock"></i> Admin</a>
+      </span>
+    </div>
+  </footer>
+
+  <div class="modal fade modal-futuristic" id="certModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="certModalTitle">Certificate Details</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body" id="certModalBody"></div>
+        <div class="modal-footer">
+          <a id="certModalLink" href="#" target="_blank" rel="noopener" class="btn-glow"><i class="bi bi-box-arrow-up-right"></i> Verify Credential</a>
+          <button type="button" class="btn-glass" data-bs-dismiss="modal">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-container-custom" id="toastContainer"></div>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="/static/js/portfolio.js"></script>
+</body>
+</html>

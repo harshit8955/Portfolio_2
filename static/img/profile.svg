@@ -1,0 +1,36 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 420" width="420" height="420">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="35%" r="70%">
+      <stop offset="0%" stop-color="#1E2B58"/>
+      <stop offset="60%" stop-color="#101526"/>
+      <stop offset="100%" stop-color="#080B16"/>
+    </radialGradient>
+    <linearGradient id="accent" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3B82F6"/>
+      <stop offset="50%" stop-color="#8B5CF6"/>
+      <stop offset="100%" stop-color="#06B6D4"/>
+    </linearGradient>
+    <linearGradient id="suit" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#1E2949"/>
+      <stop offset="100%" stop-color="#0E1428"/>
+    </linearGradient>
+  </defs>
+  <rect width="420" height="420" fill="url(#bg)"/>
+  <g opacity="0.18" stroke="url(#accent)" stroke-width="1">
+    <line x1="0" y1="84" x2="420" y2="84"/>
+    <line x1="0" y1="168" x2="420" y2="168"/>
+    <line x1="0" y1="252" x2="420" y2="252"/>
+    <line x1="0" y1="336" x2="420" y2="336"/>
+    <line x1="84" y1="0" x2="84" y2="420"/>
+    <line x1="168" y1="0" x2="168" y2="420"/>
+    <line x1="252" y1="0" x2="252" y2="420"/>
+    <line x1="336" y1="0" x2="336" y2="420"/>
+  </g>
+  <circle cx="210" cy="185" r="128" fill="none" stroke="url(#accent)" stroke-width="2" stroke-dasharray="10 8" opacity="0.55"/>
+  <circle cx="210" cy="185" r="96" fill="url(#accent)" opacity="0.12"/>
+  <circle cx="210" cy="158" r="56" fill="#1C2747" stroke="url(#accent)" stroke-width="2.5"/>
+  <path d="M98 378 C108 292, 152 248, 210 248 C268 248, 312 292, 322 378 Z" fill="url(#suit)" stroke="url(#accent)" stroke-width="2"/>
+  <text x="210" y="171" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="38" font-weight="700" fill="#F5F7FF" letter-spacing="3">HS</text>
+  <rect x="115" y="346" width="190" height="34" rx="17" fill="#080B16" fill-opacity="0.82" stroke="url(#accent)" stroke-width="1.2"/>
+  <text x="210" y="368" text-anchor="middle" font-family="Segoe UI, Inter, Arial, sans-serif" font-size="12" font-weight="600" fill="#A0A9C0" letter-spacing="2">AI · ML · DATA SCIENCE</text>
+</svg>
