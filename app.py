@@ -54,10 +54,24 @@ app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 if os.environ.get("VERCEL"):
     app.config["SESSION_COOKIE_SECURE"] = True
 
-try:
-    init_db()
-except Exception as exc:
-    print(f"[WARN] init_db deferred on startup: {exc}")
+_DB_INITIALIZED = False
+_DB_INIT_ERROR = None
+
+
+def ensure_db():
+    global _DB_INITIALIZED, _DB_INIT_ERROR
+    if _DB_INITIALIZED:
+        return
+    try:
+        init_db()
+        _DB_INITIALIZED = True
+        _DB_INIT_ERROR = None
+    except Exception as exc:
+        _DB_INIT_ERROR = f"{type(exc).__name__}: {exc}"
+        print(f"[WARN] init_db failed: {_DB_INIT_ERROR}")
+
+
+ensure_db()
 
 
 def allowed_file(filename: str) -> bool:
@@ -112,17 +126,56 @@ def uploaded_file(filename):
 
 
 # ---------- Health Check ----------
+@app.before_request
+def _ensure_db_before_request():
+    if request.path.startswith("/static/") or request.path == "/api/health":
+        return
+    ensure_db()
+
+
+@app.errorhandler(500)
+def handle_500(exc):
+    orig = getattr(exc, "original_exception", exc)
+    err_info = f"{type(orig).__name__}: {orig}"
+    print(f"[ERROR] 500 on {request.path}: {err_info}")
+    if request.path.startswith("/api/"):
+        return jsonify({
+            "ok": False,
+            "error": "Internal server error",
+            "database": DB_ENGINE,
+            "detail": err_info,
+        }), 500
+    return f"<h1>500 Internal Server Error</h1><p>Database: {DB_ENGINE}</p><p>Check /api/health for details.</p>", 500
+
+
 @app.route("/api/health")
 def api_health():
+    ensure_db()
+    has_db_url = bool(
+        os.environ.get("DATABASE_URL")
+        or os.environ.get("POSTGRES_URL")
+        or os.environ.get("SUPABASE_DB_URL")
+    )
     try:
         query_one("SELECT 1 AS ok")
+        admin_exists = bool(query_one("SELECT id FROM admins LIMIT 1"))
         return jsonify({
             "ok": True,
             "database": DB_ENGINE,
+            "db_initialized": _DB_INITIALIZED,
+            "admin_seeded": admin_exists,
+            "has_database_url": has_db_url,
             "storage": "Supabase Storage" if (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY) else "Local",
         })
     except Exception as exc:
-        return jsonify({"ok": False, "database": DB_ENGINE, "error": str(exc)}), 500
+        return jsonify({
+            "ok": False,
+            "database": DB_ENGINE,
+            "db_initialized": _DB_INITIALIZED,
+            "init_error": _DB_INIT_ERROR,
+            "has_database_url": has_db_url,
+            "error": f"{type(exc).__name__}: {exc}",
+        }), 500
 
 
 # ---------- Public APIs ----------
