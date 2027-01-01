@@ -1,4 +1,4 @@
-﻿const esc = (s) =>
+const esc = (s) =>
   String(s ?? "")
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
@@ -301,15 +301,23 @@ window.deleteEntity = async (resource, id) => {
 };
 
 window.toggleRead = async (id, is_read) => {
-  await api(`/api/admin/messages/${id}/read`, { method: "PUT", body: JSON.stringify({ is_read }) });
-  await refreshAll();
+  try {
+    await api(`/api/admin/messages/${id}/read`, { method: "PUT", body: JSON.stringify({ is_read }) });
+    await refreshAll();
+  } catch (err) {
+    toast(err.message, "error");
+  }
 };
 
 window.deleteMsg = async (id) => {
   if (!confirm("Delete this message?")) return;
-  await api(`/api/admin/messages/${id}`, { method: "DELETE" });
-  toast("Message deleted.");
-  await refreshAll();
+  try {
+    await api(`/api/admin/messages/${id}`, { method: "DELETE" });
+    toast("Message deleted.");
+    await refreshAll();
+  } catch (err) {
+    toast(err.message, "error");
+  }
 };
 
 // Profile form
@@ -359,7 +367,7 @@ async function refreshAll() {
   Object.assign(state.data, { projects, skills, experience, education, certifications, messages });
   renderKPIs(stats.counts);
   renderCharts(stats);
-  ["projects", "skills", "experience", "education", "certifications", "messages"].forEach((r) => renderTable(r));
+  ["projects", "skills", "experience", "education", "certifications", "messages"].forEach((r) => { const inp = document.querySelector(`[data-search="${r}"]`); renderTable(r, inp ? inp.value : ""); });
 
   const recent = messages.slice(0, 4);
   document.getElementById("recentMessagesBox").innerHTML = recent.length
