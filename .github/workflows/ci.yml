@@ -1,0 +1,43 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Validate vercel.json and Python syntax
+        run: |
+          python -c "import json; json.load(open('vercel.json', encoding='utf-8'))"
+          python -m py_compile app.py db.py api/index.py
+
+      - name: Smoke test Flask routes
+        env:
+          SECRET_KEY: ci-test-secret
+          ADMIN_USERNAME: admin
+          ADMIN_PASSWORD: ci-test-password
+          SQLITE_PATH: /tmp/ci_portfolio.db
+        run: |
+          python -c "
+          from app import app
+          c = app.test_client()
+          for path in ['/', '/admin/login', '/api/health', '/api/portfolio', '/api/projects', '/api/skills', '/api/experience', '/api/education', '/api/certifications']:
+              r = c.get(path)
+              assert r.status_code == 200, f'{path} returned {r.status_code}'
+          assert c.get('/admin').status_code == 302
+          print('All smoke tests passed!')
+          "

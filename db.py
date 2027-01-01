@@ -1,6 +1,7 @@
-﻿import os
+import os
 import sqlite3
 from werkzeug.security import generate_password_hash
+
 
 def _load_local_env():
     env_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), ".env")
@@ -20,20 +21,65 @@ def _load_local_env():
 
 
 _load_local_env()
+
+DATABASE_URL = (
+    os.environ.get("DATABASE_URL")
+    or os.environ.get("POSTGRES_URL")
+    or os.environ.get("SUPABASE_DB_URL")
+    or ""
+).strip()
+
+USE_POSTGRES = False
 USE_MYSQL = False
+
+if DATABASE_URL:
+    try:
+        import psycopg2  # noqa: F401
+        import psycopg2.extras  # noqa: F401
+        USE_POSTGRES = True
+    except ImportError:
+        USE_POSTGRES = False
+
 MYSQL_HOST = os.environ.get("MYSQL_HOST", "").strip()
-if MYSQL_HOST:
+if not USE_POSTGRES and MYSQL_HOST:
     try:
         import pymysql  # noqa: F401
         USE_MYSQL = True
     except ImportError:
         USE_MYSQL = False
 
+if USE_POSTGRES:
+    DB_ENGINE = "Supabase PostgreSQL"
+elif USE_MYSQL:
+    DB_ENGINE = "MySQL"
+else:
+    DB_ENGINE = "SQLite"
+
 _DEFAULT_SQLITE_DIR = "/tmp" if os.environ.get("VERCEL") else os.path.dirname(os.path.abspath(__file__))
 SQLITE_PATH = os.environ.get("SQLITE_PATH", os.path.join(_DEFAULT_SQLITE_DIR, "portfolio.db"))
 
 
+def _normalize_pg_url(url: str) -> str:
+    if url.startswith("postgres://"):
+        url = "postgresql://" + url[len("postgres://"):]
+    if "sslmode=" not in url and ("supabase.co" in url or "supabase.com" in url or os.environ.get("VERCEL")):
+        sep = "&" if "?" in url else "?"
+        url = f"{url}{sep}sslmode=require"
+    return url
+
+
 def get_connection():
+    if USE_POSTGRES:
+        import psycopg2
+        import psycopg2.extras
+        conn = psycopg2.connect(
+            _normalize_pg_url(DATABASE_URL),
+            cursor_factory=psycopg2.extras.RealDictCursor,
+            connect_timeout=10,
+        )
+        conn.autocommit = True
+        return conn
+
     if USE_MYSQL:
         import pymysql
         return pymysql.connect(
@@ -45,13 +91,26 @@ def get_connection():
             cursorclass=pymysql.cursors.DictCursor,
             autocommit=True,
         )
+
     conn = sqlite3.connect(SQLITE_PATH)
     conn.row_factory = sqlite3.Row
     return conn
 
 
 def _adapt_sql(sql: str) -> str:
-    return sql.replace("?", "%s") if USE_MYSQL else sql
+    if USE_POSTGRES or USE_MYSQL:
+        return sql.replace("?", "%s")
+    return sql
+
+
+def _normalize_row(row):
+    if row is None:
+        return None
+    d = dict(row)
+    # Keep created_at JSON-serializable across engines
+    if "created_at" in d and d["created_at"] is not None and not isinstance(d["created_at"], str):
+        d["created_at"] = d["created_at"].isoformat()
+    return d
 
 
 def query_all(sql: str, params=()):
@@ -59,8 +118,7 @@ def query_all(sql: str, params=()):
     try:
         cur = conn.cursor()
         cur.execute(_adapt_sql(sql), params)
-        rows = cur.fetchall()
-        return [dict(r) for r in rows]
+        return [_normalize_row(r) for r in cur.fetchall()]
     finally:
         conn.close()
 
@@ -70,8 +128,7 @@ def query_one(sql: str, params=()):
     try:
         cur = conn.cursor()
         cur.execute(_adapt_sql(sql), params)
-        row = cur.fetchone()
-        return dict(row) if row else None
+        return _normalize_row(cur.fetchone())
     finally:
         conn.close()
 
@@ -80,16 +137,43 @@ def execute(sql: str, params=()):
     conn = get_connection()
     try:
         cur = conn.cursor()
-        cur.execute(_adapt_sql(sql), params)
-        if not USE_MYSQL:
+        adapted = _adapt_sql(sql)
+        is_insert = adapted.lstrip().upper().startswith("INSERT ")
+        if USE_POSTGRES and is_insert and "RETURNING" not in adapted.upper():
+            adapted = adapted.rstrip().rstrip(";") + " RETURNING id"
+            cur.execute(adapted, params)
+            row = cur.fetchone()
+            return row["id"] if row else None
+        cur.execute(adapted, params)
+        if not (USE_POSTGRES or USE_MYSQL):
             conn.commit()
-        return cur.lastrowid
+        return getattr(cur, "lastrowid", None)
     finally:
         conn.close()
 
 
+def to_bool(val):
+    """Convert truthy form/JSON value to engine-appropriate boolean/int."""
+    b = bool(int(val)) if str(val).isdigit() else str(val).lower() in ("true", "1", "yes", "on") if isinstance(val, str) else bool(val)
+    return b if USE_POSTGRES else (1 if b else 0)
+
+
 def init_db():
-    if USE_MYSQL:
+    if USE_POSTGRES:
+        schema_path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "supabase_schema.sql")
+        conn = get_connection()
+        try:
+            cur = conn.cursor()
+            # Fast check: skip heavy DDL on warm/initialized Supabase cold starts
+            cur.execute("SELECT to_regclass('public.profile') AS tbl")
+            exists = (cur.fetchone() or {}).get("tbl")
+            if not exists and os.path.exists(schema_path):
+                with open(schema_path, "r", encoding="utf-8") as f:
+                    cur.execute(f.read())
+        finally:
+            conn.close()
+
+    elif USE_MYSQL:
         import pymysql
         db_name = os.environ.get("MYSQL_DATABASE", "portfolio_db")
         boot = pymysql.connect(
@@ -118,6 +202,7 @@ def init_db():
                 cur.execute(stmt)
         finally:
             conn.close()
+
     else:
         conn = get_connection()
         try:
@@ -301,7 +386,7 @@ def _seed_if_empty():
                 "",
                 "https://github.com/harshit8955",
                 "",
-                1,
+                to_bool(1),
                 1,
             ),
             (
@@ -313,7 +398,7 @@ def _seed_if_empty():
                 "",
                 "https://github.com/harshit8955",
                 "",
-                1,
+                to_bool(1),
                 2,
             ),
             (
@@ -325,7 +410,7 @@ def _seed_if_empty():
                 "",
                 "https://github.com/harshit8955",
                 "",
-                0,
+                to_bool(0),
                 3,
             ),
             (
@@ -337,7 +422,7 @@ def _seed_if_empty():
                 "",
                 "https://github.com/harshit8955",
                 "",
-                0,
+                to_bool(0),
                 4,
             ),
         ]

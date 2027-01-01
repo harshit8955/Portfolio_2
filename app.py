@@ -1,5 +1,9 @@
-﻿import os
+import mimetypes
+import os
 import re
+import tempfile
+import urllib.error
+import urllib.request
 import uuid
 from functools import wraps
 from flask import (
@@ -21,23 +25,65 @@ try:
 except ImportError:
     pass
 
-from db import USE_MYSQL, execute, init_db, query_all, query_one
+from db import DB_ENGINE, execute, init_db, query_all, query_one, to_bool
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-import tempfile; UPLOAD_DIR = os.path.join(tempfile.gettempdir(), "uploads") if os.environ.get("VERCEL") else os.path.join(BASE_DIR, "static", "uploads")
+BUNDLED_UPLOAD_DIR = os.path.join(BASE_DIR, "static", "uploads")
+UPLOAD_DIR = (
+    os.path.join(tempfile.gettempdir(), "uploads")
+    if os.environ.get("VERCEL")
+    else BUNDLED_UPLOAD_DIR
+)
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").strip().rstrip("/")
+SUPABASE_SERVICE_ROLE_KEY = os.environ.get("SUPABASE_SERVICE_ROLE_KEY", "").strip()
+SUPABASE_BUCKET = os.environ.get("SUPABASE_BUCKET", "portfolio-assets").strip() or "portfolio-assets"
 
 ALLOWED_EXTENSIONS = {"png", "jpg", "jpeg", "webp", "gif", "svg", "pdf"}
 
-app = Flask(__name__, template_folder=os.path.join(BASE_DIR, "templates"), static_folder=os.path.join(BASE_DIR, "static"))
+app = Flask(
+    __name__,
+    template_folder=os.path.join(BASE_DIR, "templates"),
+    static_folder=os.path.join(BASE_DIR, "static"),
+)
 app.secret_key = os.environ.get("SECRET_KEY", "dev-secret-change-in-production-hs2026")
 app.config["MAX_CONTENT_LENGTH"] = 8 * 1024 * 1024  # 8 MB upload limit
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+if os.environ.get("VERCEL"):
+    app.config["SESSION_COOKIE_SECURE"] = True
 
-init_db()
+try:
+    init_db()
+except Exception as exc:
+    print(f"[WARN] init_db deferred on startup: {exc}")
 
 
 def allowed_file(filename: str) -> bool:
     return "." in filename and filename.rsplit(".", 1)[1].lower() in ALLOWED_EXTENSIONS
+
+
+def _upload_to_supabase_storage(file_bytes: bytes, object_name: str, content_type: str):
+    """Upload bytes to Supabase Storage when configured; return public URL or None."""
+    if not (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY):
+        return None
+    endpoint = f"{SUPABASE_URL}/storage/v1/object/{SUPABASE_BUCKET}/{object_name}"
+    req = urllib.request.Request(
+        endpoint,
+        data=file_bytes,
+        method="POST",
+        headers={
+            "Authorization": f"Bearer {SUPABASE_SERVICE_ROLE_KEY}",
+            "apikey": SUPABASE_SERVICE_ROLE_KEY,
+            "Content-Type": content_type or "application/octet-stream",
+            "x-upsert": "true",
+        },
+    )
+    with urllib.request.urlopen(req, timeout=20) as resp:
+        if resp.status not in (200, 201):
+            raise RuntimeError(f"Supabase Storage returned HTTP {resp.status}")
+    return f"{SUPABASE_URL}/storage/v1/object/public/{SUPABASE_BUCKET}/{object_name}"
 
 
 def login_required(fn):
@@ -59,7 +105,24 @@ def index():
 
 @app.route("/static/uploads/<path:filename>")
 def uploaded_file(filename):
-    return send_from_directory(UPLOAD_DIR, filename)
+    primary = os.path.join(UPLOAD_DIR, filename)
+    if os.path.isfile(primary):
+        return send_from_directory(UPLOAD_DIR, filename)
+    return send_from_directory(BUNDLED_UPLOAD_DIR, filename)
+
+
+# ---------- Health Check ----------
+@app.route("/api/health")
+def api_health():
+    try:
+        query_one("SELECT 1 AS ok")
+        return jsonify({
+            "ok": True,
+            "database": DB_ENGINE,
+            "storage": "Supabase Storage" if (SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY) else "Local",
+        })
+    except Exception as exc:
+        return jsonify({"ok": False, "database": DB_ENGINE, "error": str(exc)}), 500
 
 
 # ---------- Public APIs ----------
@@ -173,7 +236,11 @@ def admin_logout():
 @app.route("/admin")
 @login_required
 def admin_dashboard():
-    return render_template("admin.html", admin_user=session.get("admin_user", "admin"), db_engine="MySQL" if USE_MYSQL else "SQLite")
+    return render_template(
+        "admin.html",
+        admin_user=session.get("admin_user", "admin"),
+        db_engine=DB_ENGINE,
+    )
 
 
 # ---------- Admin APIs ----------
@@ -254,8 +321,18 @@ def admin_upload():
     ext = file.filename.rsplit(".", 1)[1].lower()
     safe_base = secure_filename(file.filename.rsplit(".", 1)[0])[:40] or "asset"
     unique_name = f"{safe_base}_{uuid.uuid4().hex[:8]}.{ext}"
+
+    if SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY:
+        try:
+            content_type = file.mimetype or mimetypes.guess_type(unique_name)[0] or "application/octet-stream"
+            public_url = _upload_to_supabase_storage(file.read(), unique_name, content_type)
+            if public_url:
+                return jsonify({"ok": True, "url": public_url, "filename": unique_name, "storage": "supabase"})
+        except (urllib.error.URLError, RuntimeError) as exc:
+            return jsonify({"error": f"Supabase Storage upload failed: {exc}"}), 502
+
     file.save(os.path.join(UPLOAD_DIR, unique_name))
-    return jsonify({"ok": True, "url": f"/static/uploads/{unique_name}", "filename": unique_name})
+    return jsonify({"ok": True, "url": f"/static/uploads/{unique_name}", "filename": unique_name, "storage": "local"})
 
 
 RESOURCE_CONFIG = {
@@ -309,7 +386,9 @@ def admin_resource_list(resource):
     cols = cfg["fields"]
     vals = []
     for c in cols:
-        if c in ("is_featured", "display_order"):
+        if c == "is_featured":
+            vals.append(to_bool(d.get(c, 0)))
+        elif c == "display_order":
             vals.append(int(d.get(c) or 0))
         else:
             vals.append(str(d.get(c) or "").strip())
@@ -332,7 +411,9 @@ def admin_resource_item(resource, item_id):
     cols = cfg["fields"]
     vals = []
     for c in cols:
-        if c in ("is_featured", "display_order"):
+        if c == "is_featured":
+            vals.append(to_bool(d.get(c, 0)))
+        elif c == "display_order":
             vals.append(int(d.get(c) or 0))
         else:
             vals.append(str(d.get(c) or "").strip())
@@ -351,7 +432,7 @@ def admin_messages():
 @login_required
 def admin_message_read(msg_id):
     d = request.get_json(silent=True) or {}
-    execute("UPDATE messages SET is_read = ? WHERE id = ?", (1 if d.get("is_read", True) else 0, msg_id))
+    execute("UPDATE messages SET is_read = ? WHERE id = ?", (to_bool(d.get("is_read", True)), msg_id))
     return jsonify({"ok": True})
 
 
@@ -360,14 +441,6 @@ def admin_message_read(msg_id):
 def admin_message_delete(msg_id):
     execute("DELETE FROM messages WHERE id = ?", (msg_id,))
     return jsonify({"ok": True})
-
-
-@app.after_request
-def disable_api_cache(response):
-    if request.path.startswith("/api/"):
-        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
-        response.headers["Pragma"] = "no-cache"
-    return response
 
 
 @app.route("/api/admin/change-password", methods=["POST"])
@@ -394,6 +467,19 @@ def admin_change_password():
         (generate_password_hash(new_pw), session["admin_id"]),
     )
     return jsonify({"ok": True, "message": "Password updated successfully!"})
+
+
+@app.after_request
+def apply_headers(response):
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "SAMEORIGIN")
+    response.headers.setdefault("Referrer-Policy", "strict-origin-when-cross-origin")
+    if request.path.startswith("/api/"):
+        response.headers["Cache-Control"] = "no-store, no-cache, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+    elif request.path.startswith("/static/css/") or request.path.startswith("/static/js/") or request.path.startswith("/static/img/"):
+        response.headers["Cache-Control"] = "public, max-age=604800, stale-while-revalidate=86400"
+    return response
 
 
 if __name__ == "__main__":

@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   const esc = (s) =>
     String(s ?? "")
       .replace(/&/g, "&amp;")
@@ -340,11 +340,14 @@
       .then((data) => {
         renderProfile(data.profile);
         renderSkills(data.skills || []);
-        const filtered = currentCategory === "All"
-          ? (data.projects || [])
-          : (data.projects || []).filter((p) => p.category.toLowerCase() === currentCategory.toLowerCase());
-        renderProjects(data.projects || [], true);
-        if (currentCategory !== "All") renderProjects(filtered, false);
+        const allProjects = data.projects || [];
+        if (currentCategory === "All") {
+          renderProjects(allProjects, true);
+        } else {
+          const filtered = allProjects.filter((p) => p.category.toLowerCase() === currentCategory.toLowerCase());
+          renderProjects(allProjects, true);
+          renderProjects(filtered, false);
+        }
         renderTimeline(data.experience || [], data.education || []);
         renderCerts(data.certifications || []);
         animateCounters(data.stats || {});
