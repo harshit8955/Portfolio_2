@@ -342,10 +342,40 @@ document.getElementById("uploadAssetBtn").addEventListener("click", async () => 
   fd.append("file", input.files[0]);
   try {
     const res = await api("/api/admin/upload", { method: "POST", body: fd });
-    out.innerHTML = `<div class="p-2 rounded-3" style="background:var(--bg-secondary);border:1px solid var(--border-subtle);">
-      <div class="text-success fw-semibold mb-1"><i class="bi bi-check-circle"></i> Uploaded!</div>
-      <code class="small user-select-all">${esc(res.url)}</code>
+    const isPdf = /\.pdf(\?|$)/i.test(res.url);
+    out.innerHTML = `<div class="p-2 rounded-3 d-grid gap-2" style="background:var(--bg-secondary);border:1px solid var(--border-subtle);">
+      <div class="text-success fw-semibold"><i class="bi bi-check-circle"></i> Uploaded!</div>
+      ${isPdf ? "" : `<img src="${esc(res.url)}" alt="Uploaded preview" class="img-fluid rounded-2" style="max-height:140px;object-fit:cover;">`}
+      <code class="small user-select-all text-break">${esc(res.url)}</code>
+      <div class="d-flex flex-wrap gap-1">
+        ${isPdf
+          ? `<button type="button" class="btn-glow py-1 px-2 small" data-apply-field="resume_url"><i class="bi bi-file-earmark-pdf"></i> Set as Resume</button>`
+          : `<button type="button" class="btn-glow py-1 px-2 small" data-apply-field="profile_image"><i class="bi bi-person-circle"></i> Set as Profile Photo</button>`}
+        <button type="button" class="btn-glass py-1 px-2 small" data-copy-url="${esc(res.url)}"><i class="bi bi-clipboard"></i> Copy URL</button>
+      </div>
     </div>`;
+    out.querySelector("[data-apply-field]")?.addEventListener("click", async (ev) => {
+      const field = ev.currentTarget.dataset.applyField;
+      const pf = document.getElementById("profileForm");
+      if (!pf || !pf.elements[field]) return;
+      pf.elements[field].value = res.url;
+      const fd = new FormData(pf);
+      try {
+        await api("/api/admin/profile", { method: "PUT", body: JSON.stringify(Object.fromEntries(fd.entries())) });
+        notifySiteUpdated();
+        toast(field === "resume_url" ? "Resume updated on live site!" : "Profile photo updated on live site!");
+      } catch (err) {
+        toast(err.message, "error");
+      }
+    });
+    out.querySelector("[data-copy-url]")?.addEventListener("click", async (ev) => {
+      try {
+        await navigator.clipboard.writeText(ev.currentTarget.dataset.copyUrl);
+        toast("URL copied!");
+      } catch (_) {
+        toast("Select and copy the URL manually.", "error");
+      }
+    });
     toast("File uploaded!");
     input.value = "";
   } catch (err) {
