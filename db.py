@@ -59,13 +59,27 @@ _DEFAULT_SQLITE_DIR = "/tmp" if os.environ.get("VERCEL") else os.path.dirname(os
 SQLITE_PATH = os.environ.get("SQLITE_PATH", os.path.join(_DEFAULT_SQLITE_DIR, "portfolio.db"))
 
 
+_VALID_LIBPQ_PARAMS = {
+    "sslmode", "sslcert", "sslkey", "sslrootcert", "sslcrl",
+    "connect_timeout", "application_name", "options", "channel_binding",
+    "keepalives", "keepalives_idle", "keepalives_interval", "keepalives_count",
+}
+
+
 def _normalize_pg_url(url: str) -> str:
+    from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
+
     if url.startswith("postgres://"):
         url = "postgresql://" + url[len("postgres://"):]
-    if "sslmode=" not in url and ("supabase.co" in url or "supabase.com" in url or os.environ.get("VERCEL")):
-        sep = "&" if "?" in url else "?"
-        url = f"{url}{sep}sslmode=require"
-    return url
+
+    parts = urlsplit(url)
+    # Strip non-libpq query params injected by Vercel/Supabase/Prisma (e.g. supa, pgbouncer)
+    query = [(k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True) if k.lower() in _VALID_LIBPQ_PARAMS]
+    has_ssl = any(k.lower() == "sslmode" for k, _ in query)
+    if not has_ssl and ("supabase.co" in parts.netloc or "supabase.com" in parts.netloc or os.environ.get("VERCEL")):
+        query.append(("sslmode", "require"))
+
+    return urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment))
 
 
 def get_connection():
